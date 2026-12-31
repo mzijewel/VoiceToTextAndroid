@@ -84,6 +84,8 @@ Microphone ─► Recorder ─► Transcriber ─► NativeAsr (JNI) ─► Tiny
 the app's private storage, outside backups. The first download also fetches two small files that every language uses:
 speech detection and paragraph splitting.
 
+For threads, state and design decisions, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Project layout
 
 | Path | Contents |
