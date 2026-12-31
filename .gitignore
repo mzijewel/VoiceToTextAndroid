@@ -1,0 +1,39 @@
+# Gradle and Android build output
+.gradle/
+build/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.hprof
+
+# Rust build output (Cargo.lock is committed: the build uses --locked)
+/native/target/
+
+# Machine-specific
+local.properties
+
+# Signing keys and secrets
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# TinyASR models: downloaded by the app
+*.tzf
+*.tzf.gz
+*.onnx
+*.onnx.gz
+*.tpar
+*.tpar.gz
+
+# Android Studio
+.idea/
+*.iml
+
+# OS and logs
+.DS_Store
+*.log
