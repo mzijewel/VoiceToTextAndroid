@@ -3,12 +3,19 @@
 An Android app that turns speech into text on the device, using
 [TinyASR](https://github.com/dkaraush/tinyasr). Internet is needed only to download a language model.
 
+## Screenshots
+
+| Recording | Editing | Languages |
+| --- | --- | --- |
+| <img src="docs/screenshots/recording.png" width="240" alt="Recording, with the transcript above a red stop button"> | <img src="docs/screenshots/editing.png" width="240" alt="Editing the transcript with the keyboard open"> | <img src="docs/screenshots/languages.png" width="240" alt="List of languages and their models"> |
+
 ## Features
 
 - **Record and transcribe:** text appears while you speak, with punctuation. New recordings are added below the
   existing text, which is kept when the app restarts.
 - **Download models:** search the language list, then download, cancel or delete. Models are about 30–40 MB, and
   some cover several languages.
+- **Edit text:** tap the text to correct it when you are not recording.
 - **Copy text:** copy the whole transcript with one tap, or select part of it.
 
 ## Using the app
