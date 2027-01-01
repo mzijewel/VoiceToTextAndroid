@@ -134,10 +134,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(phase = Phase.Finishing) }
     }
 
-    fun clearText() {
+    fun editText(text: String) {
         if (state.value.phase != Phase.Idle) return
-        _state.update { it.copy(text = "") }
-        saveText("")
+        _state.update { it.copy(text = text) }
+        saveText(text)
     }
 
     fun errorShown() = _state.update { it.copy(error = null) }

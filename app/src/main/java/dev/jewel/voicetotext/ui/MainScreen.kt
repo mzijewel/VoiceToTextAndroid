@@ -15,12 +15,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -52,11 +55,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -73,6 +80,7 @@ import kotlinx.coroutines.launch
 fun MainScreen(viewModel: MainViewModel) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var showLanguages by rememberSaveable { mutableStateOf(false) }
@@ -122,7 +130,13 @@ fun MainScreen(viewModel: MainViewModel) {
                     ) {
                         Icon(painterResource(R.drawable.ic_copy), contentDescription = "Copy text")
                     }
-                    IconButton(onClick = viewModel::clearText, enabled = enabled) {
+                    IconButton(
+                        onClick = {
+                            viewModel.editText("")
+                            focusManager.clearFocus()
+                        },
+                        enabled = enabled,
+                    ) {
                         Icon(painterResource(R.drawable.ic_delete), contentDescription = "Clear text")
                     }
                 },
@@ -130,8 +144,8 @@ fun MainScreen(viewModel: MainViewModel) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            Transcript(state, Modifier.weight(1f).fillMaxWidth())
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+            Transcript(state, viewModel::editText, Modifier.weight(1f).fillMaxWidth())
             Box(
                 Modifier.fillMaxWidth().height(136.dp).padding(horizontal = 24.dp),
                 contentAlignment = Alignment.Center,
@@ -177,13 +191,15 @@ fun MainScreen(viewModel: MainViewModel) {
 }
 
 @Composable
-private fun Transcript(state: UiState, modifier: Modifier) {
+private fun Transcript(state: UiState, onEdit: (String) -> Unit, modifier: Modifier) {
+    var editing by remember(state.phase) { mutableStateOf(false) }
     val scroll = rememberScrollState()
     // Follow the text while it grows.
     LaunchedEffect(scroll.maxValue) {
         if (state.phase != Phase.Idle) scroll.animateScrollTo(scroll.maxValue)
     }
-    if (state.text.isEmpty() && state.partial.isEmpty()) {
+    // While editing, the text may be empty for a moment.
+    if (state.text.isEmpty() && state.partial.isEmpty() && !editing) {
         Box(modifier.padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
                 when {
@@ -194,6 +210,27 @@ private fun Transcript(state: UiState, modifier: Modifier) {
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+            )
+        }
+        return
+    }
+    if (state.phase == Phase.Idle) {
+        // Kept here, as the state arrives too late to keep the cursor in place while typing.
+        var value by remember { mutableStateOf(TextFieldValue(state.text)) }
+        Box(modifier.verticalScroll(scroll)) {
+            BasicTextField(
+                value = value,
+                onValueChange = {
+                    val changed = it.text != value.text
+                    value = it
+                    if (changed) onEdit(it.text)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { editing = it.isFocused }
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             )
         }
         return
